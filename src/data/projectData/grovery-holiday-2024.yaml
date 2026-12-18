@@ -20,6 +20,9 @@ markerImage: /project-files/common/Generic-Marker.png     # Original marker imag
 # ----------------------------------------------------------------------------
 # Experience Configuration
 # ----------------------------------------------------------------------------
+# Type of AR content: 'video', 'image', or '3d-object'
+experienceType: 3d-object
+
 # Path to the 3D model file (GLTF format)
 displayFile: /project-files/grovery-holiday-2024/3d-objects/snowglobe_gltf/scene.gltf
 
