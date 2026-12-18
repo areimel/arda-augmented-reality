@@ -47,10 +47,9 @@ const uniqueId = `ar-asset-${Math.random().toString(36).substr(2, 9)}`;
 const videoAssetId = assetId || `video-${uniqueId}`;
 
 // Spread additional props as HTML attributes
-const additionalAttrs = Object.entries(additionalProps)
-  .filter(([key]) => !['class:list'].includes(key)) // Filter out Astro-specific props
-  .map(([key, value]) => `${key}="${value}"`)
-  .join(' ');
+const additionalAttrs = Object.fromEntries(
+  Object.entries(additionalProps).filter(([key]) => !['class:list'].includes(key)) // Filter out Astro-specific props
+);
 ---
 
 {/* Standard Video */}
