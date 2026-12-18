@@ -32,7 +32,7 @@ There is no test suite or linter. `npm run check` and `npm run build` are the au
 
 - Filenames containing `template` are skipped. The same filter is in both `[slug]` pages and `SubProjectGrid`; keep them in sync.
 - YAML is imported through `@rollup/plugin-yaml` and typed as `any`. `src/types/projectData.ts` documents the schema but is not enforced at build time. The exception is `siteData.yaml`, typed in `src/env.d.ts`; add new fields there as well as to `SiteData`.
-- `src/data/siteData.yaml` holds site-wide branding and titles. The deployed URL used for QR codes is set separately in `astro.config.mjs` (`site` and `__BASE_URLS__`) and currently differs from `siteURL` in that file.
+- `src/data/siteData.yaml` holds site-wide branding and titles. The deployed URL used for QR codes is set separately in `astro.config.mjs` (`site` and `__BASE_URLS__`) and must match `siteURL` in that file.
 
 ### AR page composition
 
