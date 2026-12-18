@@ -2,7 +2,7 @@
 /*========================================*/
 /*	COMPONENT: ObjectWrapper
 		NOTES:	Wrapper entity for AR objects that handles position/rotation
-				configurations for wall and flat orientations using presets.
+				configurations for wall, flat and card orientations using presets.
 				Uses Astro slots to accept any child content (videos, 3D models, images, etc.)
 */
 /*========================================*/
@@ -19,6 +19,11 @@ const POSITION_PRESETS = {
 	flat: {
 		rotation: "90 0 0",
 		position: "0 0 0.1"
+	},
+	// Separate from wall so it can be tuned independently for business cards
+	card: {
+		rotation: "0 0 0",
+		position: "0 0 0.1"
 	}
 };
 
@@ -28,7 +33,7 @@ const SCALE_PRESETS = {
 };
 
 /*===== Extract Settings from objectData =====*/
-const position = objectData.position || "wall"; // "wall" | "flat"
+const position = objectData.position || "wall"; // "wall" | "flat" | "card"
 const scale = objectData.scale || "default"; // "default" | "large"
 const videoWidth = objectData.videoWidth || "1";
 const videoHeight = objectData.videoHeight || "1";
@@ -41,6 +46,10 @@ const wallScale = SCALE_PRESETS[scale];
 const flatRotation = POSITION_PRESETS.flat.rotation;
 const flatPosition = POSITION_PRESETS.flat.position;
 const flatScale = SCALE_PRESETS[scale];
+
+const cardRotation = POSITION_PRESETS.card.rotation;
+const cardPosition = POSITION_PRESETS.card.position;
+const cardScale = SCALE_PRESETS[scale];
 
 // Set initial rotation and position based on selected preset
 const initialRotation = POSITION_PRESETS[position].rotation;
@@ -61,6 +70,10 @@ const initialPosition = POSITION_PRESETS[position].position;
 	data-flat-position={flatPosition}
 	data-flat-rotation={flatRotation}
 	data-flat-scale={flatScale}
+
+	data-card-position={cardPosition}
+	data-card-rotation={cardRotation}
+	data-card-scale={cardScale}
 
 	data-video-width={videoWidth}
 	data-video-height={videoHeight}

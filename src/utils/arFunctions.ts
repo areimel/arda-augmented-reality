@@ -1,5 +1,5 @@
 // AR Position Control Functions
-// Handles 3D object positioning for wall and flat orientations
+// Handles 3D object positioning for wall, flat and card orientations
 
 export interface ObjectWrapperElement extends HTMLElement {
   setAttribute: (name: string, value: string) => void;
@@ -10,66 +10,56 @@ export interface ControlsContainer extends HTMLElement {
   setAttribute: (name: string, value: string) => void;
 }
 
-export type ViewType = 'wall' | 'flat';
+export type ViewType = 'wall' | 'flat' | 'card';
+
+const VIEW_TYPES: readonly ViewType[] = ['wall', 'flat', 'card'];
+
+// Fallback rotations used by the URL override when the wrapper has no data attribute
+const DEFAULT_ROTATIONS: Record<ViewType, string> = {
+  wall: '0 0 0',
+  flat: '90 0 0',
+  card: '0 0 0',
+};
+
+function updateButtonVisibility(viewType: ViewType): void {
+  const controlsContainer = document.querySelector('.controls') as ControlsContainer | null;
+  controlsContainer?.setAttribute('data-current-rotation', viewType);
+}
 
 /**
- * Set up position controls for 3D objects based on wall/flat orientations
+ * Set up position controls for 3D objects based on wall/flat/card orientations
  */
 export function positionSet(): void {
-  // DOM elements
   const objectWrapper = document.querySelector('#objectWrapper') as ObjectWrapperElement | null;
-  const controlsContainer = document.querySelector('.controls') as ControlsContainer | null;
-  const controlButtonWall = document.querySelector('.controlButton[data-control-button="wall"]') as HTMLElement | null;
-  const controlButtonFlat = document.querySelector('.controlButton[data-control-button="flat"]') as HTMLElement | null;
 
   if (!objectWrapper) {
     console.warn('Object wrapper element not found');
     return;
   }
 
-  // Data Variables
-  // Wall settings
-  const wallRotationSetting = objectWrapper.getAttribute("data-wall-rotation");
-  const wallPositionSetting = objectWrapper.getAttribute("data-wall-position");
-  // Flat settings
-  const flatRotationSetting = objectWrapper.getAttribute("data-flat-rotation");
-  const flatPositionSetting = objectWrapper.getAttribute("data-flat-position");
-
   /**
-   * Updates .objectWrapper element based on element's data-attribute settings
+   * Updates #objectWrapper element based on its data-{viewType}-* attributes
    */
   function updateObjectWrapperSettings(viewType: ViewType): void {
-    if (viewType === "wall") {
-      if (wallRotationSetting) objectWrapper.setAttribute("rotation", wallRotationSetting);
-      if (wallPositionSetting) objectWrapper.setAttribute("position", wallPositionSetting);
-      updateButtonVisibility(viewType);
-    } else if (viewType === "flat") {
-      if (flatRotationSetting) objectWrapper.setAttribute("rotation", flatRotationSetting);
-      if (flatPositionSetting) objectWrapper.setAttribute("position", flatPositionSetting);
-      updateButtonVisibility(viewType);
-    } else {
-      console.log("No view type found");
-    }
+    const rotation = objectWrapper!.getAttribute(`data-${viewType}-rotation`);
+    const position = objectWrapper!.getAttribute(`data-${viewType}-position`);
+    if (rotation) objectWrapper!.setAttribute('rotation', rotation);
+    if (position) objectWrapper!.setAttribute('position', position);
+    updateButtonVisibility(viewType);
   }
 
-  function updateButtonVisibility(rotationSetting: ViewType): void {
-    controlsContainer?.setAttribute('data-current-rotation', rotationSetting);
-  }
-
-  // Event listeners
-  controlButtonWall?.addEventListener('click', function() {
-    console.log("controlButtonWall click");
-    updateObjectWrapperSettings("wall");
-  });
-
-  controlButtonFlat?.addEventListener('click', function() {
-    console.log("controlButtonFlat click");
-    objectWrapper.setAttribute("data-rotation-setting", "flat");
-    updateObjectWrapperSettings("flat");
+  // Event listeners (card button is optional)
+  VIEW_TYPES.forEach((viewType) => {
+    const button = document.querySelector(`.controlButton[data-control-button="${viewType}"]`) as HTMLElement | null;
+    button?.addEventListener('click', function() {
+      console.log(`controlButton${viewType[0].toUpperCase()}${viewType.slice(1)} click`);
+      objectWrapper.setAttribute('data-rotation-setting', viewType);
+      updateObjectWrapperSettings(viewType);
+    });
   });
 
   // Initialize button visibility based on initial rotation setting
-  const initialSetting = objectWrapper.getAttribute("data-rotation-setting") as ViewType || "flat";
+  const initialSetting = objectWrapper.getAttribute('data-rotation-setting') as ViewType || 'flat';
   updateButtonVisibility(initialSetting);
 }
 
@@ -80,22 +70,12 @@ export function checkUrlPosition(): void {
   const params = new URLSearchParams(window.location.search);
   const position = params.get('position') as ViewType | null;
   const objectWrapper = document.querySelector('#objectWrapper') as ObjectWrapperElement | null;
-  const controlsContainer = document.querySelector('.controls') as ControlsContainer | null;
 
-  function updateButtonVisibility(rotationSetting: ViewType): void {
-    controlsContainer?.setAttribute('data-current-rotation', rotationSetting);
-  }
-
-  if (position === 'wall') {
-    console.log("URL position: wall");
-    objectWrapper?.setAttribute("data-rotation-setting", "wall");
-    objectWrapper?.setAttribute("rotation", "0 0 0");
-    updateButtonVisibility("wall");
-  } else if (position === 'flat') {
-    console.log("URL position: flat");
-    objectWrapper?.setAttribute("data-rotation-setting", "flat");
-    objectWrapper?.setAttribute("rotation", "90 0 0");
-    updateButtonVisibility("flat");
+  if (position && VIEW_TYPES.includes(position)) {
+    console.log(`URL position: ${position}`);
+    objectWrapper?.setAttribute('data-rotation-setting', position);
+    objectWrapper?.setAttribute('rotation', objectWrapper.getAttribute(`data-${position}-rotation`) || DEFAULT_ROTATIONS[position]);
+    updateButtonVisibility(position);
   }
 }
 
