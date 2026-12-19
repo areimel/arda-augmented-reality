@@ -7,6 +7,9 @@ import ArScene from '@components/ARComponents/ArScene.astro';
 import ArAssets from '@components/ARComponents/ArAssets.astro';
 import Camera from '@components/ARComponents/Camera.astro';
 import ArObject from '@components/ARComponents/ArObject.astro';
+import ArCarousel from '@components/ARComponents/ArCarousel.astro';
+import ArCarouselControls from '@components/ARComponents/ArCarouselControls.astro';
+import ArCarouselLights from '@components/ARComponents/ArCarouselLights.astro';
 
 //Dynamic route generation - auto-discover all project data files
 export async function getStaticPaths() {
@@ -20,6 +23,11 @@ export async function getStaticPaths() {
 
 		// Extract slug from filename (e.g., "../../data/projectData/deliverator.yaml" -> "deliverator")
 		const slug = path.match(/\/([^/]+)\.yaml$/)[1];
+
+		const { experienceType, models } = module as any;
+		if (experienceType === '3d-carousel' && !(Array.isArray(models) && models.length > 0)) {
+			throw new Error(`Project "${slug}" has experienceType '3d-carousel' but no models list. Add at least one entry under 'models:' in ${slug}.yaml.`);
+		}
 
 		paths.push({
 			params: { slug },
@@ -35,6 +43,7 @@ const projectData = Astro.props.projectData;
 /*===== Main Settings =====*/
 const markerFile = projectData.markerFile;
 const displayFile = projectData.displayFile;
+const isCarousel = projectData.experienceType === '3d-carousel';
 const infoLink = "./project-info";
 
 /*===== Video Settings =====*/
@@ -77,27 +86,34 @@ if (projectData.experienceType === 'video') {
 	<ArAssets assetData={assetData} />
 
 	<Camera />
+	{isCarousel && <ArCarouselLights />}
 
 	<a-entity
 		id="mind-ar-target"
 		mindar-image-target="targetIndex: 0"
 	>
 		<ObjectWrapper objectData={projectData.modelSettings}>
-			<ArObject
-				displayFile={displayFile}
-				experienceType={projectData.experienceType}
-				assetId={videoAssetId}
-				width={videoWidth}
-				height={videoHeight}
-				isGreenscreen={projectData.modelSettings?.isGreenscreen}
-				chromakeyColor={projectData.modelSettings?.chromakeyColor}
-				modelScale={projectData.modelSettings?.modelScale}
-				modelRotation={projectData.modelSettings?.modelRotation}
-				modelPosition={projectData.modelSettings?.modelPosition}
-			/>
+			{isCarousel ? (
+				<ArCarousel models={projectData.models} />
+			) : (
+				<ArObject
+					displayFile={displayFile}
+					experienceType={projectData.experienceType}
+					assetId={videoAssetId}
+					width={videoWidth}
+					height={videoHeight}
+					isGreenscreen={projectData.modelSettings?.isGreenscreen}
+					chromakeyColor={projectData.modelSettings?.chromakeyColor}
+					modelScale={projectData.modelSettings?.modelScale}
+					modelRotation={projectData.modelSettings?.modelRotation}
+					modelPosition={projectData.modelSettings?.modelPosition}
+				/>
+			)}
 		</ObjectWrapper>
 	</a-entity>
 
 </ArScene>
+
+{isCarousel && <ArCarouselControls models={projectData.models} />}
 
 </ARLayout>

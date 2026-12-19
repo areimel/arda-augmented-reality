@@ -6,7 +6,7 @@
 /**
  * Experience type defines what kind of AR content will be displayed
  */
-export type ExperienceType = 'video' | 'image' | '3d-object';
+export type ExperienceType = 'video' | 'image' | '3d-object' | '3d-carousel';
 
 /**
  * UI preset determines the UI messaging and behavior
@@ -74,6 +74,22 @@ export interface ModelSettings {
 }
 
 /**
+ * One product in a 3d-carousel experience
+ */
+export interface CarouselModel {
+  /** Product name shown in the control bar */
+  name: string;
+  /** Short line shown under the name */
+  description?: string;
+  /** Root-relative path to the .glb file */
+  src: string;
+  /** A-Frame scale, e.g. "11 11 11". 1 unit is the marker's width */
+  scale: string;
+  /** A-Frame rotation in degrees, e.g. "0 0 0" */
+  rotation?: string;
+}
+
+/**
  * Splash page configuration
  */
 export interface SplashPage {
@@ -106,12 +122,14 @@ export interface ProjectData {
   markerFile: string;
   /** Path to marker image for reference/printing */
   markerImage: string;
-  /** Path to the main display file (video, image, or 3D model) */
-  displayFile: string;
+  /** Path to the main display file (video, image, or 3D model). Not used by 3d-carousel */
+  displayFile?: string;
   /** Type of AR experience */
   experienceType?: ExperienceType;
   /** UI preset for messaging and behavior */
   uiPreset?: UIPreset;
+  /** Products shown one at a time (required for 3d-carousel) */
+  models?: CarouselModel[];
   /** Model positioning and scale settings */
   modelSettings: ModelSettings;
   /** Splash page configuration */
@@ -164,7 +182,7 @@ export function isProjectData(obj: any): obj is ProjectData {
     obj !== null &&
     typeof obj.projectName === 'string' &&
     typeof obj.markerFile === 'string' &&
-    typeof obj.displayFile === 'string'
+    (obj.experienceType === '3d-carousel' || typeof obj.displayFile === 'string')
   );
 }
 

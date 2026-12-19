@@ -1,0 +1,38 @@
+---
+/*========================================*/
+/*	COMPONENT: ArCarousel
+		NOTES:	One entity per model, wrapping the existing ArObject. Only the first is
+				visible at first; src/utils/arCarousel.ts switches between them.
+				Each model turns slowly about Y using A-Frame's animation component
+				(removed by arCarousel.ts when the user prefers reduced motion).
+*/
+/*========================================*/
+
+import ArObject from './ArObject.astro';
+import type { CarouselModel } from '../../types/projectData';
+
+interface Props {
+	models: CarouselModel[];
+}
+
+const { models } = Astro.props;
+---
+
+{models.map((model, index) => (
+	<a-entity
+		data-carousel-item={String(index)}
+		data-name={model.name}
+		data-description={model.description ?? ''}
+		visible={index === 0 ? 'true' : 'false'}
+	>
+		<a-entity data-carousel-spin animation="property: rotation; from: 0 0 0; to: 0 360 0; dur: 14000; easing: linear; loop: true">
+			<ArObject
+				displayFile={model.src}
+				experienceType="3d-object"
+				modelPosition="0 0 0"
+				modelScale={model.scale}
+				modelRotation={model.rotation}
+			/>
+		</a-entity>
+	</a-entity>
+))}

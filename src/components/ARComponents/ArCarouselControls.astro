@@ -1,0 +1,83 @@
+---
+/*========================================*/
+/*	COMPONENT: ArCarouselControls
+		NOTES:	Previous/next bar for the 3d-carousel experience. Plain HTML, rendered
+				outside <a-scene>. Hidden until the marker is found (arCarousel.ts).
+				Fixed width so the bar never resizes or jumps when the name changes.
+*/
+/*========================================*/
+
+import { Icon } from 'astro-icon/components';
+import type { CarouselModel } from '../../types/projectData';
+
+interface Props {
+	models: CarouselModel[];
+}
+
+const { models } = Astro.props;
+const first = models[0];
+const hasSteps = models.length > 1;
+const stepClass = 'w-11 h-11 flex items-center justify-center text-white rounded-full hover:bg-white/20 active:bg-white/30 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white';
+---
+
+<div
+	id="ar-carousel-controls"
+	data-visible="false"
+	inert
+	class:list={[
+		'ar-carousel-controls fixed inset-x-3 mx-auto max-w-sm z-[500000] grid items-center gap-2 p-2',
+		'bg-black/50 backdrop-blur-sm rounded-3xl border border-white/30 text-white',
+		hasSteps ? 'grid-cols-[2.75rem_minmax(0,1fr)_2.75rem]' : 'grid-cols-1 px-4',
+	]}
+>
+	{hasSteps && (
+		<button type="button" class={stepClass} data-carousel-step="-1" aria-label="Previous product">
+			<Icon name="mdi:chevron-left" class="w-7 h-7" />
+		</button>
+	)}
+
+	<div class="min-w-0 text-center">
+		<div class="truncate text-base font-semibold leading-snug" data-carousel-name aria-live="polite">{first.name}</div>
+		<div class="truncate min-h-[1.25em] text-xs leading-tight text-white/70" data-carousel-description>{first.description}</div>
+		{hasSteps && (
+			<div class="mt-0.5 text-[11px] leading-none tabular-nums text-white/60" data-carousel-counter>1 / {models.length}</div>
+		)}
+	</div>
+
+	{hasSteps && (
+		<button type="button" class={stepClass} data-carousel-step="1" aria-label="Next product">
+			<Icon name="mdi:chevron-right" class="w-7 h-7" />
+		</button>
+	)}
+</div>
+
+<style>
+	.ar-carousel-controls {
+		bottom: max(1rem, env(safe-area-inset-bottom));
+		transition: opacity 0.25s ease, transform 0.25s ease;
+	}
+
+	.ar-carousel-controls[data-visible="false"] {
+		opacity: 0;
+		transform: translateY(0.5rem);
+		pointer-events: none;
+	}
+
+	/* A-Frame's "enter VR" button would sit behind this bar. Scoped with :has() because
+	   Astro bundles this CSS into every [slug] page. */
+	:global(body:has(#ar-carousel-controls) .a-enter-vr) {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ar-carousel-controls {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	import { initializeArCarousel } from '../../utils/arCarousel';
+
+	initializeArCarousel();
+</script>
