@@ -41,6 +41,10 @@ modelSettings:
   # Using 'large' for this 3D snowglobe model to make it prominent
   scale: large
 
+  # Custom scale for the 3D model. Without this, ArObject falls back to 0.004, which made
+  # the globe invisible. 4.9 makes its widest dimension about as wide as the marker.
+  modelScale: "4.9 4.9 4.9"
+
 # ----------------------------------------------------------------------------
 # Splash Page Configuration
 # ----------------------------------------------------------------------------
