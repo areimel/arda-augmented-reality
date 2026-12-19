@@ -15,7 +15,8 @@
     "video:resize": "node tools/video/resize.js",
     "video:batch": "node tools/video/batch.js",
     "models:bake": "node tools/models/bake.js",
-    "test:ar": "playwright test"
+    "test:ar": "playwright test --project=ar",
+    "qa:shots": "playwright test --project=qa-shots"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.4",

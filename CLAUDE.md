@@ -18,10 +18,16 @@ The lockfile is `pnpm-lock.yaml`, so install with `pnpm install`. Scripts run wi
 | `npm run check` | Type check with `astro check` |
 | `npm run video:<tool>` | FFmpeg helpers: `compress`, `convert`, `greenscreen`, `resize`, `batch`. Requires FFmpeg; options in `tools/video/README.md` |
 | `npm run models:bake [id...]` | Bake colours and screens into the M5Stack GLBs. Options in `tools/models/README.md` |
+| `npm run test:ar` | Playwright tests with a simulated camera. Add `-- -g <slug>` for one experience |
+| `npm run qa:shots` | Screenshots of every experience into `qa-shots/` for visual review |
 
-There is no test suite or linter. `npm run check` and `npm run build` are the automated checks; AR behavior needs a real device with a camera and the marker image.
+There is no linter. `npm run check`, `npm run build` and `npm run test:ar` are the automated checks.
 
-- Keep `public` in the `tsconfig.json` `exclude` list. Without it, `npm run check` parses the minified bundles there and runs out of memory, even with a larger heap.
+**Testing AR without a phone.** `tests/` fakes the camera with a canvas stream of the marker, so Mind-AR really detects it in headless Chrome. After changing an experience, component, model or YAML, run `npm run test:ar`, then `npm run qa:shots` and look at the screenshots; the `ar-qa` skill has the review checklist and `tests/README.md` explains the harness. Tracking stability, real-world size, readability and frame rate still need a real device.
+
+- Both test commands reuse whatever is already on port 4399, even an old build. Stop it first with `fuser -k 4399/tcp`.
+- A new `experienceType` needs an entry in `tests/ar/support/content.ts`; its tests fail until then.
+- Keep `public` and the test output folders in the `tsconfig.json` `exclude` list. Without it, `npm run check` parses the minified bundles there and runs out of memory, even with a larger heap.
 - The `NODE_OPTIONS=...` in the `build` script comes after the command, so it is passed as an argument and has no effect.
 - **Phone testing needs HTTPS.** Browsers only allow camera access on HTTPS or localhost, so a plain `http://<lan-ip>:4321` URL will not start AR. See `UPDATE_PLAN_LOCALHOST.md` for options.
 

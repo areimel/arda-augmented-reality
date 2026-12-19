@@ -25,3 +25,4 @@ nul
 test-results/
 playwright-report/
 qa-shots/
+test-results-qa/

@@ -1,7 +1,7 @@
 {
   "extends": "astro/tsconfigs/base",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "public", "testing-files"],
+  "exclude": ["dist", "public", "testing-files", "playwright-report", "test-results", "test-results-qa", "qa-shots"],
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
