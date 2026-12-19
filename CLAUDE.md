@@ -2,78 +2,68 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Development Commands
+## Overview
+
+A static **Astro 5** site that publishes marker-based AR experiences for mobile browsers, using **A-Frame** for 3D and **Mind-AR** for image tracking. Each experience is one YAML file; pages are generated from it.
+
+## Commands
+
+The lockfile is `pnpm-lock.yaml`, so install with `pnpm install`. Scripts run with either `npm run` or `pnpm`.
 
 | Command | Purpose |
 | --- | --- |
-| `npm install` | Install dependencies |
-| `npm run dev` | Start local development server at localhost:4321 |
-| `npm run build` | Build production site with type checking (uses increased memory allocation) |
-| `npm run preview` | Preview production build locally |
-| `astro check` | Run TypeScript type checking |
+| `npm run dev` | Dev server on port 4321, exposed on the local network |
+| `npm run build` | Static build to `dist/`. Does **not** type-check |
+| `npm run preview` | Serve the production build |
+| `npm run check` | Type check with `astro check` |
+| `npm run video:<tool>` | FFmpeg helpers: `compress`, `convert`, `greenscreen`, `resize`, `batch`. Requires FFmpeg; options in `tools/video/README.md` |
 
-## Project Architecture
+There is no test suite or linter. `npm run check` and `npm run build` are the automated checks; AR behavior needs a real device with a camera and the marker image.
 
-This is an Augmented Reality (AR) project built with **Astro** as the main framework, using **A-Frame** for 3D rendering and **Mind-AR** for marker-based AR tracking. The project creates deployable AR experiences that work in web browsers.
+- Keep `public` in the `tsconfig.json` `exclude` list. Without it, `npm run check` parses the minified bundles there and runs out of memory, even with a larger heap.
+- The `NODE_OPTIONS=...` in the `build` script comes after the command, so it is passed as an argument and has no effect.
+- **Phone testing needs HTTPS.** Browsers only allow camera access on HTTPS or localhost, so a plain `http://<lan-ip>:4321` URL will not start AR. See `UPDATE_PLAN_LOCALHOST.md` for options.
 
-### Core Technology Stack
-- **Astro**: Static site generator and component framework
-- **A-Frame**: WebXR framework for building 3D/AR experiences
-- **Mind-AR**: Image tracking library for marker-based AR
-- **SCSS**: Styling with CSS variables system
-- **TypeScript**: Type safety and development tooling
+## Architecture
 
-### Project Structure Pattern
-Each AR experience follows a consistent structure:
-- **Project Data**: YAML configuration files in `src/data/projectData/` define all experience parameters with inline documentation
-- **Pages**: Each project has its own folder in `src/pages/` with `index.astro`, `splash.astro`, and `project-info.astro`
-- **Markers**: Compiled marker files (`.mind` format) and images stored in `public/markers/`
-- **Assets**: 3D objects, videos, and images in appropriate `public/` subdirectories
+### YAML to pages
 
-### Key Components
-- **AR-Layout.astro**: Main layout wrapper that loads AR dependencies
-- **HeadAR.astro**: Loads all AR libraries (A-Frame, Mind-AR, chromakey support)
-- **CustomUI.astro**: Handles AR UI states (scanning, marker found/lost)
-- **Camera.astro**: A-Frame camera configuration with raycaster support
+`src/data/projectData/<slug>.yaml` is the source of truth. `src/pages/[slug]/index.astro` (AR view, `/<slug>`) and `src/pages/[slug]/splash.astro` (QR code, marker and PDFs, `/<slug>/splash`) both glob that folder in `getStaticPaths`, and `SubProjectGrid.astro` globs it for the home page. Adding a YAML file is enough to create both pages and the home page card.
 
-### AR Experience Configuration
-Projects are configured via YAML files with these key sections:
-- `experienceType`: "video", "image", or "3d-object"
-- `markerFile`: Path to compiled `.mind` marker file
-- `modelSettings`: Position/rotation configurations for wall/flat/card orientations
-- `uiPreset`: UI preset for messaging ("default", "product", "artwork")
-- `splashPage`: Background images and branding
-- All YAML files include inline comments for field explanations
+- Filenames containing `template` are skipped. The same filter is in both `[slug]` pages and `SubProjectGrid`; keep them in sync.
+- YAML is imported through `@rollup/plugin-yaml` and typed as `any`. `src/types/projectData.ts` documents the schema but is not enforced at build time. The exception is `siteData.yaml`, typed in `src/env.d.ts`; add new fields there as well as to `SiteData`.
+- `src/data/siteData.yaml` holds site-wide branding and titles. The deployed URL used for QR codes is set separately in `astro.config.mjs` (`site` and `__BASE_URLS__`) and must match `siteURL` in that file.
 
-### Marker System
-- Markers must be compiled using Mind-AR's online tool: https://hiukim.github.io/mind-ar-js-doc/tools/compile/
-- Compiled markers generate `.mind` files used by the AR tracking system
-- Original marker images are also stored for reference and printing
+### AR page composition
 
-### Position Control System
-The `ar-functions.js` file provides a position control system allowing users to switch between:
-- **Wall**: Vertical surface mounting (0° rotation)
-- **Flat**: Horizontal surface mounting (90° rotation)
-- **Card**: Business card or small format mounting
+`[slug]/index.astro` nests: `AR-Layout` (loads `HeadAR`) → `CustomUI` (scanning overlay) + `ArScene` → `ArAssets`, `Camera`, and the `#mind-ar-target` entity → `ObjectWrapper` → `ArObject`.
 
-### Asset Pipeline
-- **Videos**: MP4 format, supports alpha channel/green screen with chromakey shader
-- **3D Objects**: GLTF format stored in `public/3d-objects/`
-- **Images**: Standard web formats for textures and UI elements
+- `HeadAR.astro` loads A-Frame, Mind-AR and the shader plugins as `is:inline` scripts from `public/thirdPartyPlugins/`. Versions are pinned by filename and are not npm dependencies.
+- `ArObject.astro` picks the A-Frame element from `experienceType` and contains the inline script that plays/pauses video on Mind-AR's `targetFound`/`targetLost`.
+- `ObjectWrapper.astro` holds the wall/flat/card position presets and writes them to `data-*` attributes on `#objectWrapper`. `src/utils/arFunctions.ts` reads those at runtime and applies the `?position=wall|flat|card` URL parameter used by splash page QR codes.
+- `CustomUI.astro` defines the `uiPreset` text. `ArMenu` and `ArToolbar` (and its popups) are built but commented out there.
 
-### Adding New Projects
-1. Copy `general-marker-template.yaml` to create new project configuration (includes inline documentation)
-2. Edit the YAML file with your project's settings - comments explain each field
-3. Add markers and assets to appropriate `public/` directories
-4. Test with `npm run dev` - the page will auto-generate at `/{filename}`
-5. TypeScript interfaces in `src/types/projectData.ts` provide type safety
+### YAML traps
 
-## Important Development Notes
+- **Always set `experienceType`.** If omitted, the content renders as a video without the generated `<video>` asset, so a 3D model will not display.
+- `position: card` currently has the same values as `wall`; tune it in `ObjectWrapper`'s `POSITION_PRESETS`.
+- `splashPage.backgroundImage` must be a string path or null. The `{active, desktop, mobile}` form in the types and template is not handled by `SplashLayout`.
+- `splashPage` and `pdfs` are required by the splash page.
 
-- All AR scripts are loaded inline via HeadAR.astro component
-- Project data is imported as YAML modules in Astro pages with full TypeScript support
-- YAML files include inline comments for developer guidance and field documentation
-- The system supports green screen video compositing for advanced effects
-- Marker tracking events (targetFound/targetLost) control media playback
-- Build process includes TypeScript checking and uses increased memory allocation for large builds
-- TypeScript interfaces in `src/types/projectData.ts` ensure type safety across the project
+### Live code vs. leftovers
+
+- Client code lives in `src/utils/*.ts`. The similarly named files in `public/scripts/` (`ar-functions.js`, `timers.js`, etc.) are older copies; only `xrextras.js` is loaded by AR pages.
+- `testing-files/` and `src/data/projectData/old/` are archives from before dynamic routing and are not part of the site.
+- `AR-Layout` only loads `arVideoHandler.ts` when given `type="video"`, which no page passes; video playback is handled in `ArObject`.
+
+### Styling
+
+Tailwind 3 plus CSS variables. `tailwind.config.cjs` maps theme names (`custom-teal`, `background-color`, `border-custom`) to variables in `src/styles/variables.css`; change values there. Import aliases (`@components`, `@layouts`, `@styles`, `@data`, `@`) are in `tsconfig.json`.
+
+## Adding an experience
+
+1. Copy `src/data/projectData/general-marker-template.yaml` to `<slug>.yaml`, without `template` in the name. Its comments explain each field; mind the traps above.
+2. Compile the marker image to `.mind` at https://hiukim.github.io/mind-ar-js-doc/tools/compile/
+3. Put the assets in `public/project-files/<slug>/` (`markers/`, `videos/`, `images/`, `3d-objects/`, `pdf/`) and reference them with root-relative paths. `public/project-files/common/` has a generic marker for testing.
+
+The README's version of these steps (JSON files, cloned page folders) is outdated.

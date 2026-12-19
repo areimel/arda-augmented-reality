@@ -10,7 +10,7 @@
 # Site URLs and Identifiers
 # ----------------------------------------------------------------------------
 # Base URL for the deployed site (used for canonical URLs, social sharing, etc.)
-siteURL: https://arda-ar.netlify.app
+siteURL: https://arda-augmented-reality.netlify.app
 
 # Project/site name (used in titles and navigation)
 projectName: ARDA Augmented Reality

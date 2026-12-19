@@ -26,7 +26,7 @@ const networkURL = getNetworkIP();
 // https://astro.build/config
 export default defineConfig({
   integrations: [tailwind(), icon()],
-  site: import.meta.env.DEV ? networkURL : 'https://interzone-ar.netlify.app',
+  site: import.meta.env.DEV ? networkURL : 'https://arda-augmented-reality.netlify.app',
   server: {
     host: true,
     port: 4321
@@ -37,7 +37,7 @@ export default defineConfig({
       __BASE_URLS__: JSON.stringify({
         localhost: networkURL,
         staging: 'https://staging-interzone-ar.netlify.app',
-        live: 'https://interzone-ar.netlify.app'
+        live: 'https://arda-augmented-reality.netlify.app'
       })
     }
   }

@@ -5,7 +5,11 @@ import LinkCard from './LinkCard.astro';
 const projectFiles = import.meta.glob('../../data/projectData/*.yaml', { eager: true });
 
 // Process project files into an array with slug and data
-const projects = Object.entries(projectFiles).map(([filepath, module]) => {
+// Skip template files. This must match the filter in getStaticPaths in src/pages/[slug]/,
+// otherwise template cards link to routes that don't exist (404).
+const projects = Object.entries(projectFiles)
+  .filter(([filepath]) => !filepath.includes('template'))
+  .map(([filepath, module]) => {
   // Extract filename from path (e.g., '../../data/projectData/deliverator.yaml' -> 'deliverator')
   const filename = filepath.split('/').pop()?.replace('.yaml', '') || '';
 
