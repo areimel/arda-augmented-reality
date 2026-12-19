@@ -9,8 +9,11 @@ import { getExperience } from './experiences';
  * `log` or `info` are dropped wholesale, and the patterns below drop specific known noise.
  */
 export const KNOWN_NOISE: RegExp[] = [
-  /^(log|info)\b/,
+  /^(log|info|debug)\b/, // debug: Vite dev-server HMR chatter
   /useLegacyLights/, // three.js deprecation warning from A-Frame's renderer
+  // Chrome cancels a video's first request when it switches to range requests. A video that is
+  // really missing or unplayable still fails: it shows up as an http 404 or a videoPlaying() timeout.
+  /^requestfailed: \S+\.(mp4|webm|mov) net::ERR_ABORTED$/,
 ];
 
 export interface OpenOptions {
