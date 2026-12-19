@@ -27,7 +27,8 @@ markerImage: /project-files/templates/markers/Generic-Marker.png    # Original m
 # ----------------------------------------------------------------------------
 # Experience Configuration
 # ----------------------------------------------------------------------------
-# Type of AR content: 'video', 'image', or '3d-object'
+# Type of AR content: 'video', 'image', '3d-object', or '3d-carousel'
+# '3d-carousel' uses the models: list below instead of displayFile
 experienceType: video
 
 # Path to the main content file (video, image, or 3D model)
@@ -80,6 +81,13 @@ modelSettings:
   # modelRotation: "0 0 0"  # Rotation X Y Z in degrees
   # Custom position for 3D models (optional)
   # modelPosition: "0 -0.25 0"  # Position X Y Z
+
+# Carousel models (only for experienceType: 3d-carousel)
+# models:
+#   - name: Your Product
+#     description: One short line about it
+#     src: /project-files/your-project-name/3d-objects/product.glb
+#     scale: "1 1 1"
 
 # ----------------------------------------------------------------------------
 # Splash Page Configuration

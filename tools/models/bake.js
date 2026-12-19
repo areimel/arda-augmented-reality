@@ -40,7 +40,7 @@ function fail(message) {
   process.exit(1);
 }
 
-function applyLook(doc, material, look, exts) {
+function applyLook(material, look, exts) {
   const alpha = look.opacity;
   material
     .setBaseColorFactor(linearColor(look.color, alpha))
@@ -109,7 +109,7 @@ async function bake(io, id) {
         if (mesh.listPrimitives().some((p) => p.getMaterial() === material)) flipV(mesh);
       }
     } else {
-      applyLook(doc, material, look, exts);
+      applyLook(material, look, exts);
     }
   }
 

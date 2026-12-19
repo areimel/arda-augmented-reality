@@ -8,7 +8,7 @@ A static **Astro 5** site that publishes marker-based AR experiences for mobile 
 
 ## Commands
 
-The lockfile is `pnpm-lock.yaml`, so install with `pnpm install`. Scripts run with either `npm run` or `pnpm`.
+The lockfile is `pnpm-lock.yaml`, so install with `pnpm install`. Scripts run with either `npm run` or `pnpm`. Use pnpm 9 or 10: pnpm 12 re-resolves `vite-plugin-yaml` to `vite@1.0.0-rc.13` and adds about 240 packages.
 
 | Command | Purpose |
 | --- | --- |
@@ -17,6 +17,7 @@ The lockfile is `pnpm-lock.yaml`, so install with `pnpm install`. Scripts run wi
 | `npm run preview` | Serve the production build |
 | `npm run check` | Type check with `astro check` |
 | `npm run video:<tool>` | FFmpeg helpers: `compress`, `convert`, `greenscreen`, `resize`, `batch`. Requires FFmpeg; options in `tools/video/README.md` |
+| `npm run models:bake [id...]` | Bake colours and screens into the M5Stack GLBs. Options in `tools/models/README.md` |
 
 There is no test suite or linter. `npm run check` and `npm run build` are the automated checks; AR behavior needs a real device with a camera and the marker image.
 
@@ -42,6 +43,8 @@ There is no test suite or linter. `npm run check` and `npm run build` are the au
 - `ArObject.astro` picks the A-Frame element from `experienceType` and contains the inline script that plays/pauses video on Mind-AR's `targetFound`/`targetLost`.
 - `ObjectWrapper.astro` holds the wall/flat/card position presets and writes them to `data-*` attributes on `#objectWrapper`. `src/utils/arFunctions.ts` reads those at runtime and applies the `?position=wall|flat|card` URL parameter used by splash page QR codes.
 - `CustomUI.astro` defines the `uiPreset` text. `ArMenu` and `ArToolbar` (and its popups) are built but commented out there.
+- `ArScene.astro` sets the meshopt decoder (`public/thirdPartyPlugins/meshopt_decoder-1.3.0.js`) on `gltf-model`, so compressed GLBs load.
+- `experienceType: 3d-carousel` renders a `models:` list instead of `displayFile`. It is rendered by `ArCarousel.astro`, `ArCarouselLights.astro`, `ArCarouselControls.astro` (the HTML bar outside the scene) and `src/utils/arCarousel.ts`.
 
 ### YAML traps
 

@@ -1,0 +1,81 @@
+# ============================================================================
+# ARDA AR Project Configuration: M5Stack Product Demo
+# ============================================================================
+# This file configures an AR experience for the ARDA platform.
+# For more information, see the ProjectData interface in src/types/projectData.ts
+
+# ----------------------------------------------------------------------------
+# Project Metadata
+# ----------------------------------------------------------------------------
+projectName: M5Stack Product Demo
+projectDescription: Browse 3D models of M5Stack devices in augmented reality, one product at a time.
+
+# ----------------------------------------------------------------------------
+# AR Marker Configuration
+# ----------------------------------------------------------------------------
+# Marker files are compiled using Mind-AR: https://hiukim.github.io/mind-ar-js-doc/tools/compile/
+markerFile: /project-files/common/Generic-Marker.mind    # Compiled .mind file for AR tracking
+markerImage: /project-files/common/Generic-Marker.png    # Original marker image for reference/printing
+
+# ----------------------------------------------------------------------------
+# Experience Configuration
+# ----------------------------------------------------------------------------
+# Type of AR content: 'video', 'image', '3d-object', or '3d-carousel'
+# '3d-carousel' shows each entry in models: one at a time, with previous/next buttons.
+experienceType: 3d-carousel
+
+# UI preset determines the messaging and behavior
+# Options: 'default', 'product', 'artwork'
+uiPreset: product
+
+# ----------------------------------------------------------------------------
+# Carousel Models
+# ----------------------------------------------------------------------------
+# Used only by experienceType: 3d-carousel. Shown in the order listed.
+# Each model: name (shown on screen), description (one short line), src (GLB path),
+# scale (quoted "x y z" string, tuned so each device is about the same visual size).
+models:
+  - name: StackChan
+    description: Desktop robot
+    src: /project-files/m5stack-product-demo/3d-objects/stackchan.glb
+    scale: "11 11 11"
+  - name: Cardputer-Adv
+    description: Card-sized computer
+    src: /project-files/m5stack-product-demo/3d-objects/cardputer.glb
+    scale: "10.7 10.7 10.7"
+  - name: StopWatch
+    description: 48 mm round watch
+    src: /project-files/m5stack-product-demo/3d-objects/stopwatch.glb
+    scale: "17.3 17.3 17.3"
+  - name: StickS3
+    description: Small orange stick
+    src: /project-files/m5stack-product-demo/3d-objects/sticks3.glb
+    scale: "18.8 18.8 18.8"
+  - name: PaperMono
+    description: Slim e-paper device
+    src: /project-files/m5stack-product-demo/3d-objects/papermono.glb
+    scale: "8.9 8.9 8.9"
+
+# ----------------------------------------------------------------------------
+# Model/Object Settings
+# ----------------------------------------------------------------------------
+modelSettings:
+  # Position orientation: 'wall' (vertical), 'flat' (horizontal), or 'card'
+  position: wall
+
+  # Scale preset: 'default' or 'large'
+  scale: default
+
+# ----------------------------------------------------------------------------
+# Splash Page Configuration
+# ----------------------------------------------------------------------------
+splashPage:
+  # No background image on the splash screen
+  backgroundImage: null
+
+# ----------------------------------------------------------------------------
+# PDF Download Configuration
+# ----------------------------------------------------------------------------
+# Printable marker PDFs for different orientations
+pdfs:
+  available: false
