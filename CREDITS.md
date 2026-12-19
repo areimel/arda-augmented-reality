@@ -58,8 +58,9 @@ belong to M5Stack. This demo is not affiliated with or endorsed by M5Stack.
 
 ## Libraries
 
-Used by the AR site and its model tools. Each is MIT licensed; their licence
-files are in `node_modules/<package>/` after `pnpm install`.
+Used by the AR site and its model tools. Each is MIT licensed. A-Frame and
+Mind-AR are shipped as minified files in `public/thirdPartyPlugins/`; see their
+repositories for the licence text. The others are npm packages.
 
 - [A-Frame](https://aframe.io/) and [Mind-AR](https://github.com/hiukim/mind-ar-js): the AR scene and image tracking.
 - [glTF-Transform](https://gltf-transform.dev/) by Don McCurdy: builds and writes the baked GLB files.

@@ -83,6 +83,7 @@ modelSettings:
   # modelPosition: "0 -0.25 0"  # Position X Y Z
 
 # Carousel models (only for experienceType: 3d-carousel)
+# scale is required here: modelScale, modelRotation and modelPosition above are ignored
 # models:
 #   - name: Your Product
 #     description: One short line about it

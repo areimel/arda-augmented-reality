@@ -83,8 +83,8 @@ export interface CarouselModel {
   description?: string;
   /** Root-relative path to the .glb file */
   src: string;
-  /** A-Frame scale, e.g. "13.1 13.1 13.1" */
-  scale?: string;
+  /** A-Frame scale, e.g. "11 11 11". 1 unit is the marker's width */
+  scale: string;
   /** A-Frame rotation in degrees, e.g. "0 0 0" */
   rotation?: string;
 }

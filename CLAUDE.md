@@ -44,7 +44,7 @@ There is no test suite or linter. `npm run check` and `npm run build` are the au
 - `ObjectWrapper.astro` holds the wall/flat/card position presets and writes them to `data-*` attributes on `#objectWrapper`. `src/utils/arFunctions.ts` reads those at runtime and applies the `?position=wall|flat|card` URL parameter used by splash page QR codes.
 - `CustomUI.astro` defines the `uiPreset` text. `ArMenu` and `ArToolbar` (and its popups) are built but commented out there.
 - `ArScene.astro` sets the meshopt decoder (`public/thirdPartyPlugins/meshopt_decoder-1.3.0.js`) on `gltf-model`, so compressed GLBs load.
-- `experienceType: 3d-carousel` renders a `models:` list instead of `displayFile`. It is rendered by `ArCarousel.astro`, `ArCarouselLights.astro`, `ArCarouselControls.astro` (the HTML bar outside the scene) and `src/utils/arCarousel.ts`.
+- `experienceType: 3d-carousel` renders a `models:` list instead of `displayFile`. Each entry needs its own `scale`; `modelSettings`' `modelScale`, `modelRotation` and `modelPosition` are ignored. It is rendered by `ArCarousel.astro`, `ArCarouselLights.astro`, `ArCarouselControls.astro` (the HTML bar outside the scene) and `src/utils/arCarousel.ts`.
 
 ### YAML traps
 

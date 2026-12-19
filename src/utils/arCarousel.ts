@@ -51,7 +51,12 @@ export function initializeArCarousel(): void {
   // Turning is skipped for users who ask for reduced motion
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     whenLoaded(scene, () => {
-      items.forEach((item) => item.querySelector('[data-carousel-spin]')?.removeAttribute('animation'));
+      items.forEach((item) => {
+        const spin = item.querySelector('[data-carousel-spin]');
+        spin?.removeAttribute('animation');
+        // It may already have turned a little: face the viewer again
+        spin?.setAttribute('rotation', '0 0 0');
+      });
     });
   }
 

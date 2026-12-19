@@ -141,3 +141,11 @@ After approval, `superpowers:writing-plans` turns this into the task-level plan 
    - `?position=flat` and a phone-sized viewport look right
 5. **Regression:** `/grovery-holiday-2024` (single 3D model) and `/video-test` still work in the same setup.
 6. **Real phone (Alec):** tracking, size, readability and smoothness need a real device over HTTPS, such as a Netlify preview. I will report this as not verified until you have tried it.
+
+## Changes made while building
+
+- StackChan's scale is 11, not 13.1: at 13.1 it ran off a phone screen when turned.
+- Descriptions are shorter, so they fit a 320 px wide screen.
+- `ArCarouselLights.astro` was added. A-Frame's default lights looked flat on the dark plastics.
+- A-Frame's "enter VR" button is hidden on carousel pages, where it sat behind the control bar.
+- The lockfile was updated with pnpm 9, not 12 (see `CLAUDE.md`).
