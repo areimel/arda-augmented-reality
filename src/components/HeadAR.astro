@@ -41,7 +41,12 @@
   import { initializeQRCodes } from '../utils/qrCode';
   // import { initializeWakeLock } from '../utils/wakeLock';
   import { initializeArFunctions } from '../utils/arFunctions';
+  import { initializeArAssetFallback } from '../utils/arAssetFallback';
   // import { initializeLookAtComponent } from '../utils/aframeLookAt';
+
+  // Module scripts run after parsing but before DOMContentLoaded: attach as early as possible so
+  // asset failures are not missed (failure state already present is checked on attach).
+  initializeArAssetFallback();
 
   // Initialize when DOM is ready
   document.addEventListener('DOMContentLoaded', () => {

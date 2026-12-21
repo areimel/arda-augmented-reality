@@ -48,7 +48,7 @@ modelSettings:
 
   # Greenscreen/Chromakey settings
   # Enable chromakey effect to remove green background from video
-  isGreenscreen: false
+  isGreenscreen: true
 
   # RGB color values for chromakey (default: green screen)
   # Format: "R G B" where each value is 0.0-1.0

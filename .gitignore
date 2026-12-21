@@ -20,3 +20,9 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 nul
+
+# test output
+test-results/
+playwright-report/
+qa-shots/
+test-results-qa/

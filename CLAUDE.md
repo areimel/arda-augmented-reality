@@ -18,10 +18,16 @@ The lockfile is `pnpm-lock.yaml`, so install with `pnpm install`. Scripts run wi
 | `npm run check` | Type check with `astro check` |
 | `npm run video:<tool>` | FFmpeg helpers: `compress`, `convert`, `greenscreen`, `resize`, `batch`. Requires FFmpeg; options in `tools/video/README.md` |
 | `npm run models:bake [id...]` | Bake colours and screens into the M5Stack GLBs. Options in `tools/models/README.md` |
+| `npm run test:ar` | Playwright tests with a simulated camera. Add `-- -g <slug>` for one experience |
+| `npm run qa:shots` | Screenshots of every experience into `qa-shots/` for visual review |
 
-There is no test suite or linter. `npm run check` and `npm run build` are the automated checks; AR behavior needs a real device with a camera and the marker image.
+There is no linter. `npm run check`, `npm run build` and `npm run test:ar` are the automated checks.
 
-- Keep `public` in the `tsconfig.json` `exclude` list. Without it, `npm run check` parses the minified bundles there and runs out of memory, even with a larger heap.
+**Testing AR without a phone.** `tests/` fakes the camera with a canvas stream of the marker, so Mind-AR really detects it in headless Chrome. After changing an experience, component, model or YAML, run `npm run test:ar`, then `npm run qa:shots` and look at the screenshots; the `ar-qa` skill has the review checklist and `tests/README.md` explains the harness. Tracking stability, real-world size, readability and frame rate still need a real device.
+
+- Both test commands reuse whatever is already on port 4399, even an old build. Stop it first with `fuser -k 4399/tcp`.
+- A new `experienceType` needs an entry in `tests/ar/support/content.ts`; its tests fail until then.
+- Keep `public` and the test output folders in the `tsconfig.json` `exclude` list. Without it, `npm run check` parses the minified bundles there and runs out of memory, even with a larger heap.
 - The `NODE_OPTIONS=...` in the `build` script comes after the command, so it is passed as an argument and has no effect.
 - **Phone testing needs HTTPS.** Browsers only allow camera access on HTTPS or localhost, so a plain `http://<lan-ip>:4321` URL will not start AR. See `UPDATE_PLAN_LOCALHOST.md` for options.
 
@@ -46,9 +52,20 @@ There is no test suite or linter. `npm run check` and `npm run build` are the au
 - `ArScene.astro` sets the meshopt decoder (`public/thirdPartyPlugins/meshopt_decoder-1.3.0.js`) on `gltf-model`, so compressed GLBs load.
 - `experienceType: 3d-carousel` renders a `models:` list instead of `displayFile`. Each entry needs its own `scale`; `modelSettings`' `modelScale`, `modelRotation` and `modelPosition` are ignored. It is rendered by `ArCarousel.astro`, `ArCarouselLights.astro`, `ArCarouselControls.astro` (the HTML bar outside the scene) and `src/utils/arCarousel.ts`.
 
+### Missing assets
+
+`src/utils/arAssetFallback.ts` runs on every AR page (started from `HeadAR.astro`) and makes a failed asset obvious instead of invisible, on the live site too:
+
+- Missing model: a red "ERROR" box about 0.8 marker widths across. Missing image or video: a magenta and black checker on the same plane. Missing texture inside a glTF: the checker on that model's untextured materials. Missing marker file: a red line in the scanning overlay.
+- The failed element gets `data-asset-error="<kind>"` and fires a bubbling `asset-error` event; the stand-in has `data-asset-fallback`. Each failure logs one `AR asset missing (<kind>): <path>` console error. Use the exported constants, not the strings.
+- The stand-ins are drawn in code (`arAssetFallbackVisuals.ts`), with no files or fonts to fetch. Keep it that way so the fallback cannot itself fail.
+- The carousel (`arCarousel.ts`) skips a model that failed and counts only working ones. If every model failed it shows the first item's ERROR box with no arrows.
+- An image that is corrupt but served with status 200 is not detected.
+
 ### YAML traps
 
 - **Always set `experienceType`.** If omitted, the content renders as a video without the generated `<video>` asset, so a 3D model will not display.
+- `modelSettings.scale: large` doubles the whole `#objectWrapper`, so it multiplies `modelScale`, `modelPosition` and the video size. A 3D model with no `modelScale` falls back to `0.004` and is invisible.
 - `position: card` currently has the same values as `wall`; tune it in `ObjectWrapper`'s `POSITION_PRESETS`.
 - `splashPage.backgroundImage` must be a string path or null. The `{active, desktop, mobile}` form in the types and template is not handled by `SplashLayout`.
 - `splashPage` and `pdfs` are required by the splash page.

@@ -43,9 +43,10 @@ modelSettings:
 
   # 3D MODEL SETTINGS (optional custom adjustments)
   # Uncomment and adjust these if the default positioning/scaling doesn't work:
-  modelScale: "0.1 0.1 0.1"     # Scale X Y Z
+  # 0.02, doubled by 'scale: large' above, makes the building about 1.25 marker widths long.
+  modelScale: "0.02 0.02 0.02"     # Scale X Y Z
   # modelRotation: "0 0 0"               # Rotation X Y Z in degrees
-  # modelPosition: "0 -0.25 0"           # Position X Y Z
+  modelPosition: "0 -0.125 0"          # Half the default "0 -0.25 0": 'scale: large' doubles offsets too
 
 # ----------------------------------------------------------------------------
 # Splash Page Configuration

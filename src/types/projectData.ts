@@ -55,7 +55,7 @@ export interface BackgroundImages {
 export interface ModelSettings {
   /** Position orientation: wall (vertical), flat (horizontal), or card */
   position: PositionOrientation;
-  /** Scale preset for the object */
+  /** Scale preset for the object. 'large' doubles the whole wrapper, on top of modelScale and video size */
   scale: ScalePreset;
   /** Custom video width (for video experiences) */
   videoWidth?: string;

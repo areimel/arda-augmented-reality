@@ -4,6 +4,7 @@
 		NOTES:	Previous/next bar for the 3d-carousel experience. Plain HTML, rendered
 				outside <a-scene>. Hidden until the marker is found (arCarousel.ts).
 				Fixed width so the bar never resizes or jumps when the name changes.
+				On a phone held sideways it docks at the right edge (see the style block).
 */
 /*========================================*/
 
@@ -63,9 +64,42 @@ const stepClass = 'w-11 h-11 flex items-center justify-center text-white rounded
 		pointer-events: none;
 	}
 
-	/* A-Frame's "enter VR" button would sit behind this bar. Scoped with :has() because
-	   Astro bundles this CSS into every [slug] page. */
-	:global(body:has(#ar-carousel-controls) .a-enter-vr) {
+	/* Phone held sideways: the marker fills the screen's height, so a bottom bar would cover
+	   the model. Dock the bar at the right edge instead, name on top and buttons below. */
+	@media (orientation: landscape) and (max-height: 500px) {
+		.ar-carousel-controls {
+			left: auto;
+			right: max(0.75rem, env(safe-area-inset-right));
+			bottom: 50%;
+			width: 12rem;
+			margin: 0;
+			grid-template-columns: 1fr 1fr;
+			transform: translateY(50%);
+		}
+
+		.ar-carousel-controls[data-visible="false"] {
+			transform: translateY(calc(50% + 0.5rem));
+		}
+
+		.ar-carousel-controls > div {
+			order: -1;
+			grid-column: 1 / -1;
+		}
+
+		.ar-carousel-controls > button {
+			justify-self: center;
+		}
+	}
+
+	/* One working model left (set by arCarousel.ts): no arrows or counter, name only,
+	   like a one-model list built with hasSteps = false. */
+	.ar-carousel-controls[data-single="true"] {
+		grid-template-columns: 1fr;
+		padding-inline: 1rem;
+	}
+
+	.ar-carousel-controls[data-single="true"] [data-carousel-step],
+	.ar-carousel-controls[data-single="true"] [data-carousel-counter] {
 		display: none;
 	}
 
