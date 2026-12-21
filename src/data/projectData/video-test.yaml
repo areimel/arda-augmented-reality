@@ -35,8 +35,8 @@ modelSettings:
   position: wall
 
   # Scale preset: 'default' or 'large'
-  # Using 'large' for better visibility during testing
-  scale: large
+  # 'large' doubles the video to two marker widths, which overflows a phone screen
+  scale: default
 
 # ----------------------------------------------------------------------------
 # Splash Page Configuration

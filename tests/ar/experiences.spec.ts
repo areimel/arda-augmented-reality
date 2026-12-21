@@ -4,9 +4,10 @@ import { contentFor } from './support/content';
 /**
  * Allowed range for the largest dimension of the visible content, in marker widths (see
  * ArPage.sizeInMarkers). Content should roughly cover its marker: well-behaved experiences measure
- * about 0.5 to 1.5. Below 0.25 the content is too small to see, above 4 it fills the screen.
+ * about 0.8 to 1.3, or twice that with 'scale: large'. Below 0.25 the content is too small to see;
+ * at 3 a model filled the whole phone screen, so the limit is 2.5.
  */
-const SANE_SIZE = { min: 0.25, max: 4 };
+const SANE_SIZE = { min: 0.25, max: 2.5 };
 
 for (const exp of loadExperiences()) {
   test.describe(exp.slug, () => {

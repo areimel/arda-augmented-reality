@@ -55,6 +55,7 @@ There is no linter. `npm run check`, `npm run build` and `npm run test:ar` are t
 ### YAML traps
 
 - **Always set `experienceType`.** If omitted, the content renders as a video without the generated `<video>` asset, so a 3D model will not display.
+- `modelSettings.scale: large` doubles the whole `#objectWrapper`, so it multiplies `modelScale`, `modelPosition` and the video size. A 3D model with no `modelScale` falls back to `0.004` and is invisible.
 - `position: card` currently has the same values as `wall`; tune it in `ObjectWrapper`'s `POSITION_PRESETS`.
 - `splashPage.backgroundImage` must be a string path or null. The `{active, desktop, mobile}` form in the types and template is not handled by `SplashLayout`.
 - `splashPage` and `pdfs` are required by the splash page.

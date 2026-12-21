@@ -61,7 +61,8 @@ modelSettings:
 
   # Scale preset: 'default' or 'large'
   # - default: Standard size, good for most content
-  # - large: Increased size for prominent display
+  # - large: Doubles everything inside the wrapper, including modelScale, modelPosition
+  #          and the video size. A default-size video doubled overflows a phone screen.
   scale: default
 
   # VIDEO SETTINGS (for experienceType: video)

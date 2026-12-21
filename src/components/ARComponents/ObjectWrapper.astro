@@ -41,15 +41,15 @@ const videoHeight = objectData.videoHeight || "1";
 /*===== Apply Presets =====*/
 const wallRotation = POSITION_PRESETS.wall.rotation;
 const wallPosition = POSITION_PRESETS.wall.position;
-const wallScale = SCALE_PRESETS[scale];
 
 const flatRotation = POSITION_PRESETS.flat.rotation;
 const flatPosition = POSITION_PRESETS.flat.position;
-const flatScale = SCALE_PRESETS[scale];
 
 const cardRotation = POSITION_PRESETS.card.rotation;
 const cardPosition = POSITION_PRESETS.card.position;
-const cardScale = SCALE_PRESETS[scale];
+
+// Scale preset multiplies everything inside the wrapper, in every orientation
+const wrapperScale = SCALE_PRESETS[scale] ?? SCALE_PRESETS.default;
 
 // Set initial rotation and position based on selected preset
 const initialRotation = POSITION_PRESETS[position].rotation;
@@ -61,19 +61,17 @@ const initialPosition = POSITION_PRESETS[position].position;
 	id="objectWrapper"
 	rotation={initialRotation}
 	position={initialPosition}
+	scale={wrapperScale}
 	data-rotation-setting={position}
 
 	data-wall-position={wallPosition}
 	data-wall-rotation={wallRotation}
-	data-wall-scale={wallScale}
 
 	data-flat-position={flatPosition}
 	data-flat-rotation={flatRotation}
-	data-flat-scale={flatScale}
 
 	data-card-position={cardPosition}
 	data-card-rotation={cardRotation}
-	data-card-scale={cardScale}
 
 	data-video-width={videoWidth}
 	data-video-height={videoHeight}

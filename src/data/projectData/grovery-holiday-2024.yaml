@@ -42,8 +42,12 @@ modelSettings:
   scale: large
 
   # Custom scale for the 3D model. Without this, ArObject falls back to 0.004, which made
-  # the globe invisible. 4.9 makes its widest dimension about as wide as the marker.
-  modelScale: "4.9 4.9 4.9"
+  # the globe invisible. 2.45, doubled by 'scale: large' above, makes its widest dimension
+  # about as wide as the marker.
+  modelScale: "2.45 2.45 2.45"
+
+  # Half of ArObject's default "0 -0.25 0", because 'scale: large' doubles offsets too.
+  modelPosition: "0 -0.125 0"
 
 # ----------------------------------------------------------------------------
 # Splash Page Configuration

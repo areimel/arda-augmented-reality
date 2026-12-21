@@ -21,7 +21,7 @@ AR pages need a camera and a marker, so you normally can't see your own work. Th
 
 ## 2. Review
 
-1. Read `qa-shots/report.json`. For each experience: `failures` (a capture step timed out, so something never loaded or played), `problems` (console errors/warnings, failed requests), `sizeInMarkers` (content bounding box in marker widths; a model under about 0.2 is nearly invisible, over about 2 spills off the marker), `enterVrButton` (must be `none`, or `none in DOM` when the button isn't rendered at all).
+1. Read `qa-shots/report.json`. For each experience: `failures` (a capture step timed out, so something never loaded or played), `problems` (console errors/warnings, failed requests), `sizeInMarkers` (content bounding box in marker widths; a model under about 0.2 is nearly invisible, over about 2 spills off the marker; the tests fail above 2.5), `enterVrButton` (must be `none`, or `none in DOM` when the button isn't rendered at all).
 2. Open the PNGs with the Read tool. Names: `<slug>--phone|landscape|flat|splash.png`, carousels also `<slug>--<model>--front|angle.png`, plus `home.png`. Carousel shots have the spin stopped at fixed yaws (0° and -35°), so you can compare them with an earlier run. Check:
    - Content is visible, centred on the marker (the white card in the camera background), not tiny, not clipped by the viewport.
    - Upright and not mirrored; text or logos on a model or video read correctly.
