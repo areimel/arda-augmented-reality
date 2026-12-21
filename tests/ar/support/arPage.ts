@@ -50,7 +50,7 @@ export interface ArPage {
   counts(): Promise<{ found: number; lost: number }>;
   /** Waits until at least n <a-gltf-model> elements have a mesh; returns the number loaded. */
   modelsLoaded(n: number): Promise<number>;
-  /** Waits until the <a-video>'s currentTime advances, i.e. frames are really playing. */
+  /** Waits until the experience's video (plain or greenscreen) advances, i.e. frames are really playing. */
   videoPlaying(): Promise<void>;
   /** World-space bounding-box size of the first match (mesh if present), in units of the marker's world scale. */
   sizeInMarkers(selector: string): Promise<Vec3>;
@@ -94,11 +94,11 @@ export function createArPage(page: Page, { baseURL }: ArPageOptions): ArPage {
       return page.evaluate(() => [...document.querySelectorAll('a-gltf-model')].filter((e: any) => e.getObject3D('mesh')).length);
     },
     async videoPlaying() {
-      // Evaluated twice in the page; keep the lookup inline (functions can't be shared across evaluate calls).
-      const t0 = await page.evaluate(() => document.querySelector<any>('a-video')?.getObject3D('mesh')?.material?.map?.image?.currentTime ?? 0);
-      await page.waitForFunction(
-        t0 => (document.querySelector<any>('a-video')?.getObject3D('mesh')?.material?.map?.image?.currentTime ?? 0) !== t0,
-        t0, { timeout: TIMEOUTS.video });
+      // <a-video> holds its <video> in the material's texture; the greenscreen entity plays the <a-assets> one.
+      const time = () => (document.querySelector<any>('a-video')?.getObject3D('mesh')?.material?.map?.image
+        ?? document.querySelector<HTMLVideoElement>('a-assets video'))?.currentTime ?? 0;
+      const t0 = await page.evaluate(time);
+      await page.waitForFunction(`(${time})() !== ${t0}`, null, { timeout: TIMEOUTS.video });
     },
     sizeInMarkers: (selector) => page.evaluate(([sel, target]) => {
       const THREE = (window as any).AFRAME.THREE;

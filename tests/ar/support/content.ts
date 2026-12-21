@@ -19,6 +19,9 @@ const hasMesh = (ar: ArPage, selector: string, needsTexture = false) =>
     return tex ? !!mesh?.material?.map?.image : !!mesh;
   }, [selector, needsTexture] as const).then(() => {});
 
+/** ArObject's chromakey plane: the only entity in the wrapper with the chromakey shader. */
+const GREENSCREEN_PLANE = '#objectWrapper [material*="chromakey"]';
+
 /** One entry per experienceType in ArObject.astro. A new type must be added here deliberately. */
 const CONTENT: Record<string, Omit<Content, 'type'>> = {
   '3d-object': {
@@ -33,11 +36,12 @@ const CONTENT: Record<string, Omit<Content, 'type'>> = {
   video: {
     selector: 'a-video',
     loaded: ar => hasMesh(ar, 'a-video'),
-    works: async (ar, exp) => {
-      // The greenscreen path renders a chromakey <a-entity>, not <a-video>, which videoPlaying() can't see.
-      if (exp.data.modelSettings?.isGreenscreen) throw new Error(`${exp.slug}: greenscreen video has no test yet; add one`);
-      await ar.videoPlaying();
-    },
+    works: ar => ar.videoPlaying(),
+  },
+  'greenscreen-video': {
+    selector: GREENSCREEN_PLANE,
+    loaded: ar => hasMesh(ar, GREENSCREEN_PLANE),
+    works: ar => ar.videoPlaying(),
   },
   image: {
     selector: 'a-image',
@@ -48,7 +52,8 @@ const CONTENT: Record<string, Omit<Content, 'type'>> = {
 /** Throws on an unknown experienceType so new types fail loudly instead of passing untested. */
 export function contentFor(exp: Experience): Content {
   // Without experienceType the page renders as a video (ArObject's default).
-  const type = exp.experienceType ?? 'video';
+  // A greenscreen video is a different element (ArObject's chromakey plane), so it gets its own entry.
+  const type = exp.experienceType === 'video' && exp.data.modelSettings?.isGreenscreen ? 'greenscreen-video' : exp.experienceType ?? 'video';
   const content = CONTENT[type];
   if (!content) throw new Error(`${exp.slug}: unknown experienceType "${type}". Add it to CONTENT in tests/ar/support/content.ts.`);
   return { type, ...content };
