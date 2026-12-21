@@ -1,5 +1,5 @@
 import { test, expect, getExperience } from './support/fixtures';
-import { CAROUSEL, carouselState, spinAngle } from './support/carousel';
+import { CAROUSEL, carouselState, errorBoxShown, spinAngle } from './support/carousel';
 
 const SLUG = 'm5stack-product-demo';
 const { models } = getExperience(SLUG);
@@ -68,32 +68,87 @@ test.describe(`${SLUG} carousel`, () => {
     expect(await spinAngle(ar.page)).not.toBe(before);
   });
 
-  test.describe('a model that fails to load', () => {
-    const broken = models[1];
+  test.describe('a model that fails to load is skipped', () => {
+    const fail = (ar: any, ...broken: typeof models) =>
+      Promise.all(broken.map(m => ar.page.route(`**${m.src}`, (route: any) => route.fulfill({ status: 404 }))));
+    /** problems() holds only the 404s and the fallback's error for the broken files, nothing else. */
+    const expectOnlyBrokenReported = (ar: any, ...broken: typeof models) => {
+      const problems: string[] = ar.problems();
+      for (const m of broken) {
+        expect(problems.some(p => p.startsWith('http 404') && p.endsWith(m.src))).toBe(true);
+        expect(problems.some(p => p.includes('AR asset missing (model)') && p.includes(m.src))).toBe(true);
+      }
+      expect(problems.filter(p => !broken.some(m => p.includes(m.src)) && !/Failed to load resource/.test(p))).toEqual([]);
+      expect(problems.some(p => p.startsWith('pageerror'))).toBe(false);
+    };
 
-    test('is shown empty, does not break the carousel, and is reported', async ({ ar }) => {
-      await ar.page.route(`**${broken.src}`, route => route.fulfill({ status: 404 }));
+    test('a middle model is never shown and the counter counts the others', async ({ ar }) => {
+      const broken = models[1];
+      const working = names.filter(n => n !== broken.name);
+      await fail(ar, broken);
       await ar.openExperience(SLUG);
       await ar.markerFound();
       await ar.modelsLoaded(models.length - 1);
 
-      // arCarousel.ts does not skip it: it is selectable, just without a mesh. Every other model still works.
-      await ar.page.click(CAROUSEL.next);
-      expect((await carouselState(ar.page)).shown).toEqual([broken.name]);
-      expect(await ar.page.evaluate(() => (document.querySelector('[data-carousel-item="1"] a-gltf-model') as any)
-        ?.getObject3D('mesh') ?? null)).toBeNull();
-      for (let i = 2; i < models.length; i++) {
-        await ar.page.click(CAROUSEL.next);
-        expect((await carouselState(ar.page)).shown).toEqual([names[i]]);
+      for (const direction of [CAROUSEL.next, CAROUSEL.previous]) {
+        // Start from the first working model; go all the way round and back to it
+        await expect.poll(async () => (await carouselState(ar.page)).shown).toEqual([working[0]]);
+        const seen: string[] = [];
+        for (let i = 0; i < working.length; i++) {
+          await ar.page.click(direction);
+          const state = await carouselState(ar.page);
+          expect(state.shown).toHaveLength(1);
+          expect(state.shown[0]).not.toBe(broken.name);
+          expect(state.text).not.toContain(broken.name);
+          expect(state.text).toContain(`${working.indexOf(state.shown[0]) + 1} / ${working.length}`);
+          seen.push(state.shown[0]);
+        }
+        expect([...seen].sort()).toEqual([...working].sort());
+        expect(seen.at(-1)).toBe(working[0]); // wrapped back to where it began
       }
-      await ar.page.click(CAROUSEL.next);
-      expect((await carouselState(ar.page)).shown).toEqual([names[0]]);
+      expectOnlyBrokenReported(ar, broken);
+    });
 
-      // The failure shows up in problems(), and nothing else does.
-      const problems = ar.problems();
-      expect(problems.some(p => p.startsWith('http 404') && p.endsWith(broken.src))).toBe(true);
-      expect(problems.filter(p => !p.includes(broken.src) && !/Failed to load resource|could not load model/.test(p))).toEqual([]);
-      expect(problems.some(p => p.startsWith('pageerror'))).toBe(false);
+    test('the first model failing shows the second one, not the ERROR box', async ({ ar }) => {
+      await fail(ar, models[0]);
+      await ar.openExperience(SLUG);
+      await ar.markerFound();
+      await ar.modelsLoaded(models.length - 1);
+      await expect.poll(async () => (await carouselState(ar.page)).shown).toEqual([names[1]]);
+      const state = await carouselState(ar.page);
+      expect(state.text).toContain(names[1]);
+      expect(state.text).toContain(`1 / ${models.length - 1}`);
+      expect(await errorBoxShown(ar.page)).toBe(false);
+      expectOnlyBrokenReported(ar, models[0]);
+    });
+
+    test('with one working model left the arrows and counter are hidden', async ({ ar }) => {
+      const only = models[2];
+      await fail(ar, ...models.filter(m => m !== only));
+      await ar.openExperience(SLUG);
+      await ar.markerFound();
+      await ar.modelsLoaded(1);
+      await expect.poll(async () => (await carouselState(ar.page)).shown).toEqual([only.name]);
+      expect((await carouselState(ar.page)).text).toContain(only.name);
+      await expect(ar.page.locator(CAROUSEL.next)).toBeHidden();
+      await expect(ar.page.locator(CAROUSEL.previous)).toBeHidden();
+      await expect(ar.page.locator(CAROUSEL.counter)).toBeHidden();
+      expect(await errorBoxShown(ar.page)).toBe(false);
+      expectOnlyBrokenReported(ar, ...models.filter(m => m !== only));
+    });
+
+    test('with every model failing the first shows its ERROR box and no arrows', async ({ ar }) => {
+      await fail(ar, ...models);
+      await ar.openExperience(SLUG);
+      await ar.markerFound();
+      await expect.poll(() => errorBoxShown(ar.page)).toBe(true);
+      const state = await carouselState(ar.page);
+      expect(state.shown).toEqual([names[0]]);
+      expect(state.text).toContain(names[0]);
+      await expect(ar.page.locator(CAROUSEL.next)).toBeHidden();
+      await expect(ar.page.locator(CAROUSEL.previous)).toBeHidden();
+      await expect(ar.page.locator(CAROUSEL.counter)).toBeHidden();
+      expectOnlyBrokenReported(ar, ...models);
     });
   });
 

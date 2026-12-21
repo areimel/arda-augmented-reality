@@ -91,6 +91,18 @@ const stepClass = 'w-11 h-11 flex items-center justify-center text-white rounded
 		}
 	}
 
+	/* One working model left (set by arCarousel.ts): no arrows or counter, name only,
+	   like a one-model list built with hasSteps = false. */
+	.ar-carousel-controls[data-single="true"] {
+		grid-template-columns: 1fr;
+		padding-inline: 1rem;
+	}
+
+	.ar-carousel-controls[data-single="true"] [data-carousel-step],
+	.ar-carousel-controls[data-single="true"] [data-carousel-counter] {
+		display: none;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.ar-carousel-controls {
 			transition: none;
