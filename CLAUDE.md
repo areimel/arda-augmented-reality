@@ -52,6 +52,16 @@ There is no linter. `npm run check`, `npm run build` and `npm run test:ar` are t
 - `ArScene.astro` sets the meshopt decoder (`public/thirdPartyPlugins/meshopt_decoder-1.3.0.js`) on `gltf-model`, so compressed GLBs load.
 - `experienceType: 3d-carousel` renders a `models:` list instead of `displayFile`. Each entry needs its own `scale`; `modelSettings`' `modelScale`, `modelRotation` and `modelPosition` are ignored. It is rendered by `ArCarousel.astro`, `ArCarouselLights.astro`, `ArCarouselControls.astro` (the HTML bar outside the scene) and `src/utils/arCarousel.ts`.
 
+### Missing assets
+
+`src/utils/arAssetFallback.ts` runs on every AR page (started from `HeadAR.astro`) and makes a failed asset obvious instead of invisible, on the live site too:
+
+- Missing model: a red "ERROR" box about 0.8 marker widths across. Missing image or video: a magenta and black checker on the same plane. Missing texture inside a glTF: the checker on that model's untextured materials. Missing marker file: a red line in the scanning overlay.
+- The failed element gets `data-asset-error="<kind>"` and fires a bubbling `asset-error` event; the stand-in has `data-asset-fallback`. Each failure logs one `AR asset missing (<kind>): <path>` console error. Use the exported constants, not the strings.
+- The stand-ins are drawn in code (`arAssetFallbackVisuals.ts`), with no files or fonts to fetch. Keep it that way so the fallback cannot itself fail.
+- The carousel (`arCarousel.ts`) skips a model that failed and counts only working ones. If every model failed it shows the first item's ERROR box with no arrows.
+- An image that is corrupt but served with status 200 is not detected.
+
 ### YAML traps
 
 - **Always set `experienceType`.** If omitted, the content renders as a video without the generated `<video>` asset, so a 3D model will not display.

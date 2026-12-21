@@ -29,6 +29,8 @@ AR pages need a camera and a marker, so you normally can't see your own work. Th
    - **Control bar / overlay** (scanning overlay, carousel bar) does not cover the content and is not cut off at 390 px wide, and in landscape (844x390). Also think about 320 px, which the harness doesn't shoot.
    - No A-Frame "enter VR" glasses button in the bottom-right corner.
    - `--flat` lies flat on the marker (floor-like), `--phone` stands upright like on a wall.
+   - **A red "ERROR" box, a magenta/black checker (text "MISSING VIDEO", "MISSING IMAGE", or on a textured model's untextured parts) or a red "Marker file could not be loaded" bar in the scanning overlay means an asset failed to load. Blocker.** The cause is the `AR asset missing (...)` line in that experience's `problems` in `report.json`.
+   - The `fallback--model|video|texture|marker.png` shots (own section at the bottom of `index.html`, `fallbacks` in `report.json`) show those stand-ins on purpose, with an asset blocked. Their errors are listed as `expectedErrors`, not `problems`; they are not a site problem.
    - Splash: QR code rendered, marker image shown, heading and links readable. Home: one card per experience.
 3. Change something and rerun. Compare only against your own earlier shots, not against other machines: software rendering differs.
 

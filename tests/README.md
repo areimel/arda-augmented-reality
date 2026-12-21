@@ -29,9 +29,11 @@ Both build the site and serve it on port 4399 first. Useful options:
 | `ar/support/experiences.ts` | `loadExperiences()`: reads `src/data/projectData/*.yaml`, skipping templates like the pages do |
 | `ar/support/content.ts` | `contentFor(exp)`: per `experienceType`, which element is the content and how to wait for it |
 | `ar/support/carousel.ts` | Carousel selectors and `carouselState()` |
+| `ar/support/fallback.ts` | `breakAsset(page, path)` to 404 or corrupt a file, `fallbackShown()`, `unexpectedProblems()` |
 | `ar/support/fixtures.ts` | The `test` to import in specs; adds the `ar` fixture |
 | `ar/experiences.spec.ts` | Runs for every experience: marker found, content loads, no errors, sane size, no enter-VR button |
-| `ar/carousel.spec.ts` | Carousel behaviour on `m5stack-product-demo` |
+| `ar/carousel.spec.ts` | Carousel behaviour on `m5stack-product-demo`, including skipping models that fail to load |
+| `ar/fallback.spec.ts` | Missing model, video, texture and marker file each show their stand-in (see `CLAUDE.md`, "Missing assets") |
 | `pages.spec.ts` | Home cards and splash pages |
 | `qa/` | The screenshot run and its report |
 
@@ -54,6 +56,7 @@ test('snow globe is found again after the marker disappears', async ({ ar }) => 
 - A new experience YAML is covered automatically.
 - A new `experienceType` needs one entry in `CONTENT` in `ar/support/content.ts`. Until then its tests fail on purpose.
 - Detection takes 7 to 60 seconds in software rendering. Use the helpers' waits and `expect.poll`, not fixed sleeps.
+- To test a broken asset, call `breakAsset` before `ar.openExperience`, then assert with `unexpectedProblems` so only the errors that case should produce are allowed.
 - If a test fails because the site is broken, fix the site. Only add to `KNOWN_NOISE` for messages that are harmless by design, with a comment saying why.
 
 ## Limits
