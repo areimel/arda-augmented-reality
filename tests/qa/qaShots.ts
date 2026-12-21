@@ -10,7 +10,7 @@ export interface Shot { name: string; file: string }
 /** What one shot test learned; the teardown merges fragments per slug (or `home`) into report.json. */
 export interface Fragment {
   slug: string; // experience slug, or 'home'
-  part: string; // which test wrote it: 'ar' | 'flat' | 'splash' | 'home'
+  part: string; // which test wrote it: 'ar' | 'flat' | 'landscape' | 'splash' | 'home'
   shots: Shot[];
   failures: string[];
   problems: string[];

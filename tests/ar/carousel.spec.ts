@@ -126,4 +126,22 @@ test.describe(`${SLUG} carousel`, () => {
       }).toBe(true);
     });
   });
+
+  test.describe('phone held sideways', () => {
+    test.use({ viewport: { width: 844, height: 390 } });
+
+    test('the bar sits beside the model, not over it', async ({ ar }) => {
+      await ar.openExperience(SLUG);
+      await ar.markerFound();
+      await ar.modelsLoaded(models.length);
+      await expect.poll(async () => (await carouselState(ar.page)).bar).toBe('true');
+      const vp = ar.page.viewportSize()!;
+      // The marker (and so the model) is in the middle of the camera frame, about as wide as the
+      // viewport is tall. Poll: the bar slides in, so its box is only final once the transition ends.
+      await expect.poll(async () => {
+        const b = await ar.page.locator(CAROUSEL.bar).boundingBox();
+        return !!b && b.x >= vp.width / 2 + vp.height / 2 && b.x + b.width <= vp.width && b.y >= 0 && b.y + b.height <= vp.height;
+      }).toBe(true);
+    });
+  });
 });

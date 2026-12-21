@@ -10,7 +10,9 @@ export interface FakeCameraOptions {
 /**
  * Replaces navigator.mediaDevices.getUserMedia with a canvas stream so Mind-AR sees a real marker in
  * headless Chrome (no camera exists, and a canvas stream needs no permission prompt). The canvas is
- * 480x640 portrait, a grey "wall" with the marker on a white card, captured at 15 fps like a phone.
+ * a grey "wall" with the marker on a white card in the middle, captured at 15 fps like a phone. It is
+ * 480x640, or 640x480 when the viewport is landscape, as a phone camera's frame follows the phone.
+ * The orientation is fixed when the page asks for the camera: open a page in landscape, don't resize into it.
  *
  * Page globals (names in GLOBALS): `__showMarker` (boolean, set false to hide the marker, which
  * eventually fires targetLost), `__found` / `__lost` (cumulative targetFound / targetLost counts).
@@ -30,14 +32,17 @@ export async function installFakeCamera(page: Page, { marker = DEFAULT_MARKER }:
         t?.addEventListener('targetLost', () => w[g.lost]++);
       });
       const getUserMedia = async () => {
-        const c = document.createElement('canvas'); c.width = 480; c.height = 640;
+        const landscape = window.innerWidth > window.innerHeight;
+        const W = landscape ? 640 : 480, H = landscape ? 480 : 640, SIZE = 280, BORDER = 10;
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
         const ctx = c.getContext('2d')!;
         const img = new Image(); img.src = marker; await img.decode();
+        const x = (W - SIZE) / 2, y = (H - SIZE) / 2;
         const draw = () => {
-          ctx.fillStyle = '#b9b2a6'; ctx.fillRect(0, 0, 480, 640);
+          ctx.fillStyle = '#b9b2a6'; ctx.fillRect(0, 0, W, H);
           if (w[g.show]) {
-            ctx.fillStyle = '#fff'; ctx.fillRect(90, 170, 300, 300); // white border helps detection
-            ctx.drawImage(img, 100, 180, 280, 280 * img.height / img.width);
+            ctx.fillStyle = '#fff'; ctx.fillRect(x - BORDER, y - BORDER, SIZE + 2 * BORDER, SIZE + 2 * BORDER); // white border helps detection
+            ctx.drawImage(img, x, y, SIZE, SIZE * img.height / img.width);
           }
         };
         draw(); setInterval(draw, 66);

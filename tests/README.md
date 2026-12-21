@@ -58,4 +58,4 @@ test('snow globe is found again after the marker disappears', async ({ ar }) => 
 
 ## Limits
 
-The fake marker is still, front-on and evenly lit, and rendering is done in software. Passing tests say the page works; they say nothing about tracking stability, real-world size, readability, frame rate or the camera permission flow. Those need a real phone over HTTPS.
+The fake camera's frame is portrait or landscape to match the viewport when the page opens, so open a page in landscape (`test.use({ viewport })`) and don't resize into it. The fake marker is still, front-on and evenly lit, and rendering is done in software. Passing tests say the page works; they say nothing about tracking stability, real-world size, readability, frame rate or the camera permission flow. Those need a real phone over HTTPS.

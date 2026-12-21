@@ -69,7 +69,7 @@ for (const e of loadExperiences()) {
     r.finish();
   });
 
-  test(`${e.slug}: phone, landscape and per-model shots`, async ({ page, ar }) => {
+  test(`${e.slug}: phone and per-model shots`, async ({ page, ar }) => {
     const r = recorder(e.slug, 'ar', page);
     await page.setViewportSize(PHONE);
     await ar.openExperience(e.slug);
@@ -81,11 +81,6 @@ for (const e of loadExperiences()) {
       r.f.sizeInMarkers = await ar.sizeInMarkers(contentFor(e).selector);
       r.f.enterVrButton = await ar.enterVrButtonDisplay();
     });
-
-    await page.setViewportSize(LANDSCAPE);
-    await page.waitForTimeout(700);
-    await r.shot(`${e.slug}--landscape`);
-    await page.setViewportSize(PHONE);
 
     if (isCarousel) {
       // Step through the carousel with its own buttons; the same ones a user taps.
@@ -103,13 +98,20 @@ for (const e of loadExperiences()) {
     r.finish(ar);
   });
 
-  test(`${e.slug}: flat`, async ({ page, ar }) => {
-    const r = recorder(e.slug, 'flat', page);
-    await page.setViewportSize(PHONE);
-    await ar.openExperience(e.slug, { query: { position: 'flat' } });
-    await waitReady(ar, e, r.attempt);
-    if (isCarousel) await pose(page, ANGLE_YAW);
-    await r.shot(`${e.slug}--flat`);
-    r.finish(ar);
-  });
+  // Each variant is its own page load: the fake camera picks its orientation when the page opens.
+  const variants = [
+    { name: 'flat', viewport: PHONE, query: { position: 'flat' } },
+    { name: 'landscape', viewport: LANDSCAPE, query: undefined },
+  ];
+  for (const v of variants) {
+    test(`${e.slug}: ${v.name}`, async ({ page, ar }) => {
+      const r = recorder(e.slug, v.name, page);
+      await page.setViewportSize(v.viewport);
+      await ar.openExperience(e.slug, { query: v.query });
+      await waitReady(ar, e, r.attempt);
+      if (isCarousel) await pose(page, ANGLE_YAW);
+      await r.shot(`${e.slug}--${v.name}`);
+      r.finish(ar);
+    });
+  }
 }
