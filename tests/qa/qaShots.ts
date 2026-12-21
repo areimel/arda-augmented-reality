@@ -14,6 +14,10 @@ export interface Fragment {
   shots: Shot[];
   failures: string[];
   problems: string[];
+  /** Errors the shot caused on purpose (fallback shots). Reported separately from `problems`. */
+  expectedErrors?: string[];
+  /** What was broken for this shot, shown in the report. */
+  notes?: string[];
   sizeInMarkers?: [number, number, number];
   enterVrButton?: string;
 }

@@ -2,6 +2,7 @@ import { test, expect, loadExperiences, type Experience } from '../ar/support/fi
 import type { ArPage } from '../ar/support/arPage';
 import { contentFor } from '../ar/support/content';
 import { CAROUSEL } from '../ar/support/carousel';
+import { breakAsset, fallbackShown, gltfTextureUrl } from '../ar/support/fallback';
 import { SHOTS_DIR, writeFragment, type Fragment } from './qaShots';
 
 const PHONE = { width: 390, height: 844 };
@@ -23,8 +24,9 @@ function recorder(slug: string, part: string, page: ArPage['page']) {
     f.shots.push({ name, file });
   });
   /** Writes the fragment, then fails the test if anything failed (after the data is saved). */
-  const finish = (ar?: ArPage) => {
-    if (ar) f.problems = ar.problems();
+  const finish = (ar?: ArPage, { expected = false } = {}) => {
+    // `expected`: the page was broken on purpose, so its errors are not problems (see the fallbacks group).
+    if (ar) f[expected ? 'expectedErrors' : 'problems'] = ar.problems();
     writeFragment(f);
     expect(f.failures, 'capture failures').toEqual([]);
   };
@@ -114,4 +116,39 @@ for (const e of loadExperiences()) {
       r.finish(ar);
     });
   }
+}
+
+/*===== Missing-asset fallbacks, shown on purpose =====*/
+
+// One asset is blocked per shot so a reviewer can see what a viewer sees: the red ERROR box, the magenta/black
+// checker, and the marker notice. The resulting console errors are expected, so they are reported as such.
+const withType = (...types: string[]) => loadExperiences().filter(e => types.includes(contentFor(e).type));
+const modelExp = withType('3d-object')[0];
+const videoExp = withType('video', 'greenscreen-video')[0];
+const textureExp = loadExperiences().find(e => e.slug === 'grovery-holiday-2024') ?? modelExp;
+const markerExp = loadExperiences().find(e => e.markerFile)!;
+
+const fallbackCases = [
+  { kind: 'model', exp: modelExp, broken: () => modelExp.displayFile!, wait: 'model' },
+  { kind: 'video', exp: videoExp, broken: () => videoExp.displayFile!, wait: 'video' },
+  { kind: 'texture', exp: textureExp, broken: () => gltfTextureUrl(textureExp), wait: 'texture' },
+  { kind: 'marker', exp: markerExp, broken: () => markerExp.markerFile!, wait: 'marker' },
+];
+
+for (const c of fallbackCases) {
+  test(`fallback: missing ${c.kind} (${c.exp.slug})`, async ({ page, ar }) => {
+    const r = recorder('fallbacks', c.kind, page);
+    await page.setViewportSize(PHONE);
+    const url = c.broken();
+    await breakAsset(page, url);
+    r.f.notes = [`fallback--${c.kind}: ${c.exp.slug}, with ${url} blocked`];
+    await ar.openExperience(c.exp.slug);
+    // The marker file is the one thing that is missing in the marker case, so the marker is never found.
+    if (c.kind !== 'marker') await r.attempt('marker found', () => ar.markerFound());
+    await r.attempt(`${c.kind} stand-in shown`, () => fallbackShown(page, c.wait));
+    if (c.kind === 'texture') await r.attempt('model loads', async () => { await ar.modelsLoaded(1); });
+    await page.waitForTimeout(700); // let the renderer draw the stand-in
+    await r.shot(`fallback--${c.kind}`);
+    r.finish(ar, { expected: true });
+  });
 }

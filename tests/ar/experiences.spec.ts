@@ -1,5 +1,6 @@
 import { test, expect, loadExperiences } from './support/fixtures';
 import { contentFor } from './support/content';
+import { fallbackState } from './support/fallback';
 
 /**
  * Allowed range for the largest dimension of the visible content, in marker widths (see
@@ -21,6 +22,7 @@ for (const exp of loadExperiences()) {
       await content.loaded(ar, exp);
       await content.works?.(ar, exp);
       expect(ar.problems()).toEqual([]);
+      expect(await fallbackState(ar.page), 'no missing-asset stand-ins or error marks').toEqual({ fallbacks: [], errors: [] });
     });
 
     test(`${exp.slug}: enter-VR button is not visible`, async ({ ar }) => {
